@@ -41,12 +41,21 @@
     "emoji": "🥦",
     "emoji_shortcode": ":broccoli:",
     "start": "2026-07-15T16:00:00+00:00",
-    "end": null,
+    "end": "2026-11-16T19:36:05.392171+00:00",
     "source": "user_reported",
     "reported_start_date": "2026-07-16",
     "start_precision": "approximate_day",
     "reported_timezone": "Asia/Shanghai",
     "first_observed_at": "2026-11-16T08:47:13.288375+00:00",
     "github_updated_at": "2026-08-31T05:42:04Z"
+  },
+  {
+    "status": "会说话的椰子",
+    "food": "椰子",
+    "emoji": "🥥",
+    "emoji_shortcode": ":coconut:",
+    "start": "2026-11-16T19:36:05.392171+00:00",
+    "end": null,
+    "github_updated_at": "2026-11-16T09:47:58Z"
   }
 ]
