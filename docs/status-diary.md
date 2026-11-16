@@ -1,7 +1,20 @@
-# Talking-food status diary
+# MyStatusTrajectory
 
 The profile's [status card](../assets/status_trajectory.png) records public
-GitHub statuses in the form `会说话的<食物>`. Recording began on November 16, 2026.
+GitHub statuses in the form `会说话的<食物>`. Automatic observation began on
+November 16, 2026. Earlier history was supplied by the owner:
+
+| Approximate start (Asia/Shanghai) | Status |
+| --- | --- |
+| 2026-01-09 | 苹果 🍎 |
+| 2026-03-12 | 樱桃 🍒 |
+| 2026-05-06 | 菠萝 🍍 |
+| 2026-07-16 | 西兰花 🥦 (current) |
+
+These entries have `source: user_reported` and `start_precision: approximate_day`.
+Midnight local time is a storage convention for those dates, not a claim about
+the exact time of the change. The chart prefixes estimated durations with `~`.
+The current broccoli interval continues from July 16; polls do not restart it.
 No synthetic demo intervals are included in the live history.
 
 ## Automatic updates
@@ -16,10 +29,11 @@ PAT with `read:user` as the repository Actions secret `STATUS_PAT`. Never put a
 token in a tracked file. No OpenAI key or external server is needed.
 
 GitHub schedules can be delayed. Brief changes between polls can be missed.
-Intervals use first-observed timestamps (UTC, exclusive end), not inferred change
-times. Clearing a status, an expired status, or switching to another message
+New intervals use first-observed timestamps (UTC, exclusive end), not inferred
+change times. Clearing a status, an expired status, or switching to another message
 format closes the active interval. Organization-only statuses are not published.
-Display times use Asia/Shanghai. Durations count complete observed days.
+Display times use Asia/Shanghai. Durations count complete elapsed days, with
+owner-supplied historical dates treated as approximate.
 
 ## Rendering
 
@@ -32,7 +46,7 @@ Display times use Asia/Shanghai. Durations count complete observed days.
 - Near-overlapping artwork is offset with a leader to the original coordinate.
   Arrows follow observations; a blue ring marks the current food. A repeat food
   uses the same node and its latest emoji. Two-dimensional distances are approximate.
-- The first observation is a single node; changing food starts the trajectory.
+- Future changes append to the owner's historical trajectory.
 
 ## Local maintenance
 

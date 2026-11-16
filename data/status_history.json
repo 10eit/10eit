@@ -1,11 +1,52 @@
 [
   {
+    "status": "会说话的苹果",
+    "food": "苹果",
+    "emoji": "🍎",
+    "emoji_shortcode": ":apple:",
+    "start": "2026-01-08T16:00:00+00:00",
+    "end": "2026-03-11T16:00:00+00:00",
+    "source": "user_reported",
+    "reported_start_date": "2026-01-09",
+    "start_precision": "approximate_day",
+    "reported_timezone": "Asia/Shanghai"
+  },
+  {
+    "status": "会说话的樱桃",
+    "food": "樱桃",
+    "emoji": "🍒",
+    "emoji_shortcode": ":cherries:",
+    "start": "2026-03-11T16:00:00+00:00",
+    "end": "2026-05-05T16:00:00+00:00",
+    "source": "user_reported",
+    "reported_start_date": "2026-03-12",
+    "start_precision": "approximate_day",
+    "reported_timezone": "Asia/Shanghai"
+  },
+  {
+    "status": "会说话的菠萝",
+    "food": "菠萝",
+    "emoji": "🍍",
+    "emoji_shortcode": ":pineapple:",
+    "start": "2026-05-05T16:00:00+00:00",
+    "end": "2026-07-15T16:00:00+00:00",
+    "source": "user_reported",
+    "reported_start_date": "2026-05-06",
+    "start_precision": "approximate_day",
+    "reported_timezone": "Asia/Shanghai"
+  },
+  {
     "status": "会说话的西兰花",
     "food": "西兰花",
     "emoji": "🥦",
     "emoji_shortcode": ":broccoli:",
-    "start": "2026-11-16T08:47:13.288375+00:00",
+    "start": "2026-07-15T16:00:00+00:00",
     "end": null,
+    "source": "user_reported",
+    "reported_start_date": "2026-07-16",
+    "start_precision": "approximate_day",
+    "reported_timezone": "Asia/Shanghai",
+    "first_observed_at": "2026-11-16T08:47:13.288375+00:00",
     "github_updated_at": "2026-08-31T05:42:04Z"
   }
 ]

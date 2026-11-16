@@ -21,6 +21,7 @@ from typing import Dict, List
 # Small multilingual sentence embedding model (~120 MB, 384-dim).
 # Works well for short Chinese words when prefixed with "食物：".
 DEFAULT_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+REFERENCE_FOODS = ("西兰花", "豆腐", "草莓", "南瓜", "苹果", "蘑菇", "玉米")
 
 
 def food_text(food: str) -> str:

@@ -62,11 +62,16 @@ jobs:
           import json, os, sys
           sys.path.insert(0, 'scripts')
           from update_history import parse_food
+          from embed_utils import REFERENCE_FOODS
           current = json.load(open('data/current_status.json'))
           food = parse_food((current.get('status') or {}).get('message'))
           cache = json.load(open('data/food_embeddings.json'))
+          history = json.load(open('data/status_history.json'))
+          foods = {entry['food'] for entry in history} | set(REFERENCE_FOODS)
+          if food:
+              foods.add(food)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-              out.write(f'needed={int(bool(food and food not in cache))}\n')
+              out.write(f'needed={int(bool(foods - cache.keys()))}\n')
           PY
       - name: Cache embedding model
         if: steps.embedding.outputs.needed == '1'

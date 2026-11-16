@@ -16,17 +16,17 @@ from matplotlib import font_manager
 from matplotlib.offsetbox import AnnotationBbox, OffsetImage, DrawingArea
 from matplotlib.patches import FancyArrowPatch, Rectangle, Circle
 from sklearn.decomposition import PCA
-from embed_utils import get_embeddings, DEFAULT_MODEL
+from embed_utils import get_embeddings, DEFAULT_MODEL, REFERENCE_FOODS
 from emoji_images import get_emoji_image
 from update_history import instant
 
 BG, INK, MUTED, BORDER, ACCENT = "#ffffff", "#24292f", "#57606a", "#d0d7de", "#0969da"
 LOCAL = ZoneInfo("Asia/Shanghai")
 FOOD_EMOJI = {"西兰花":"🥦", "豆腐":"🍙", "草莓":"🍓", "南瓜":"🎃", "苹果":"🍎", "蘑菇":"🍄", "玉米":"🌽"}
-PALETTE = {"西兰花":"#4C9A5C", "豆腐":"#A7998A", "草莓":"#D24A50", "南瓜":"#E08A3E", "苹果":"#8FB03F", "蘑菇":"#9C6B43", "玉米":"#D9B33F"}
+PALETTE = {"西兰花":"#4C9A5C", "豆腐":"#A7998A", "草莓":"#D24A50", "南瓜":"#E08A3E", "苹果":"#8FB03F", "蘑菇":"#9C6B43", "玉米":"#D9B33F", "樱桃":"#BF425C", "菠萝":"#D9B33F"}
 # Fit on a fixed reference vocabulary, keeping old positions stable as new
 # statuses arrive. These anchors are already cached; they are not history.
-ANCHORS = list(FOOD_EMOJI)
+ANCHORS = list(REFERENCE_FOODS)
 
 
 def setup_fonts():
@@ -96,8 +96,11 @@ def timeline(ax, history, now):
         # Short episodes still appear as a tick; avoid illegible overlapping text.
         if fraction >= .07 or len(history) == 1:
             pos = (a+b)/2 if len(history)>1 else (left+right)/2
-            ax.text(pos, .70, duration_label(duration(item, now)), ha="center", fontsize=9, color=MUTED)
+            approximate = "~" if item.get("start_precision") == "approximate_day" else ""
+            ax.text(pos, .70, approximate + duration_label(duration(item, now)), ha="center", fontsize=9, color=MUTED)
             ax.text(pos, .18, item["food"], ha="center", fontsize=10, color=INK)
+            ax.text(pos, -.02, start.astimezone(LOCAL).strftime("%m.%d"),
+                    ha="center", va="top", fontsize=8, color=MUTED)
     ax.text(left, .98, first.astimezone(LOCAL).strftime("%Y.%m.%d"), fontsize=9, color=MUTED, va="top")
     ax.text(right, .98, now.astimezone(LOCAL).strftime("%Y.%m.%d"), fontsize=9, color=MUTED, ha="right", va="top")
     marker = mdates.date2num(now)
@@ -119,6 +122,7 @@ def trajectory(ax, coords, history, now):
     sizes = {f:46 for f in foods}
     transitions = [(a["food"],b["food"]) for a,b in zip(history, history[1:])]
     counts = {}
+    step_labels = []
     for i,(a,b) in enumerate(transitions, 1):
         if a == b:  # emoji/message changes stay at the same semantic node
             continue
@@ -132,8 +136,8 @@ def trajectory(ax, coords, history, now):
                      shrinkA=32,shrinkB=34,zorder=1))
         delta = coords[b]-coords[a]
         midpoint = (coords[a]+coords[b])/2 + rad*.5*np.array([delta[1],-delta[0]])
-        ax.text(*midpoint,str(i),ha="center",va="center",fontsize=9,color=MUTED,zorder=2,
-                bbox={"facecolor":BG,"edgecolor":"none","pad":1})
+        step_labels.append(ax.text(*midpoint,str(i),ha="center",va="center",fontsize=9,color=MUTED,zorder=2,
+                bbox={"facecolor":BG,"edgecolor":"none","pad":1}))
     # Finalize equal-aspect transform before collision checks in screen space.
     ax.figure.canvas.draw()
     displays = {f:ax.transData.transform(coords[f]) for f in foods}
@@ -177,9 +181,24 @@ def trajectory(ax, coords, history, now):
         ax.annotate(f,xy=point,xytext=offset+np.array([0,-36]),textcoords="offset points",ha="center",va="top",
                     fontsize=11,color=INK,fontweight="bold" if f==current else "normal",zorder=5,
                     bbox={"facecolor":BG,"edgecolor":"none","pad":.5})
-        label = duration_label(totals[f]) + (" · now" if f==current else " total")
+        approximate = "~" if any(e.get("start_precision") == "approximate_day" for e in history if e["food"] == f) else ""
+        label = approximate + duration_label(totals[f]) + (" · now" if f==current else " total")
         ax.annotate(label,xy=point,xytext=offset+np.array([0,-51]),textcoords="offset points",ha="center",va="top",
-                    fontsize=8.5,color=ACCENT if f==current else MUTED,zorder=5)
+                    fontsize=8.5,color=ACCENT if f==current else MUTED,zorder=5,
+                    bbox={"facecolor":BG,"edgecolor":"none","pad":.5})
+
+    # Keep transition numbers clear of the food names and duration captions.
+    ax.figure.canvas.draw()
+    renderer = ax.figure.canvas.get_renderer()
+    captions = [text.get_window_extent(renderer).expanded(1.1,1.2)
+                for text in ax.texts if text not in step_labels and text.get_text()]
+    for label in step_labels:
+        origin = ax.transData.transform(label.get_position())
+        for shift in (0,12,-12,24,-24,36,-36,48,-48):
+            label.set_position(ax.transData.inverted().transform(origin + [shift,0]))
+            box = label.get_window_extent(renderer)
+            if not any(box.overlaps(caption) for caption in captions):
+                break
 
 
 def main():
@@ -196,23 +215,21 @@ def main():
     history=json.loads(Path(args.history).read_text())
     setup_fonts()
     fig=plt.figure(figsize=(10,5.2 if len(set(e["food"] for e in history))<=1 else 8.2),dpi=100,facecolor=BG)
-    fig.text(.05,.95,"Talking food, over time",fontsize=19,color=INK,fontweight="bold")
+    fig.text(.05,.95,"MyStatusTrajectory",fontsize=19,color=INK,fontweight="bold")
     is_demo = args.demo or "demo" in Path(args.history).name
-    subtitle = "DEMO · synthetic history" if is_demo else "Observed GitHub status · updated " + now.astimezone(LOCAL).strftime("%Y-%m-%d %H:%M CST")
+    subtitle = "DEMO · synthetic history" if is_demo else "GitHub status history · updated " + now.astimezone(LOCAL).strftime("%Y-%m-%d %H:%M CST")
     fig.text(.05,.912,subtitle,fontsize=9,color=MUTED)
     if history:
         fig.text(.05,.858,"STATUS TIMELINE",fontsize=9,color=MUTED,fontweight="bold")
         timeline(fig.add_axes([.05,.68,.90,.145]),history,now)
         fig.text(.05,.635,"SEMANTIC TRAJECTORY",fontsize=9,color=MUTED,fontweight="bold")
-        fig.text(.95,.635,"arrows = observed order · ring = current",fontsize=8.5,color=MUTED,ha="right")
+        fig.text(.95,.635,"arrows = status order · ring = current",fontsize=8.5,color=MUTED,ha="right")
         coords,foods=layout(history,args.embeddings_cache,args.model)
         trajectory(fig.add_axes([.05,.10,.90,.49]),coords,history,now)
         if len(foods)==1:
             fig.text(.50,.08,"The next food starts the journey.",ha="center",fontsize=10,color=MUTED)
     else:
         fig.text(.5,.48,"Waiting for a talking-food status",ha="center",fontsize=16,color=INK)
-    fig.text(.05,.027,"Fixed food embedding → PCA · labels show observed duration",fontsize=8,color=MUTED)
-    fig.text(.95,.027,"Demo" if is_demo else "10eit / status diary",ha="right",fontsize=8,color=MUTED)
     for name,fmt in [(args.out_svg,"svg"),(args.out_png,"png")]:
         if name:
             Path(name).parent.mkdir(parents=True,exist_ok=True)

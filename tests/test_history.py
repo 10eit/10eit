@@ -41,5 +41,24 @@ class HistoryTest(unittest.TestCase):
         self.assertFalse(refresh_due(state,instant('2026-11-06T08:00:00Z')))
     def test_shortcode_without_html_survives(self):
         self.assertEqual(status_emoji({'emoji':':octocat:'}),':octocat:')
+    def test_backfilled_current_status_is_not_restarted_by_sync(self):
+        h=[{'status':'会说话的西兰花','food':'西兰花','emoji':'🥦',
+            'start':'2026-07-15T16:00:00+00:00','end':None,
+            'source':'user_reported','start_precision':'approximate_day'}]
+        result,changed=fold_history(h,self.status(),instant('2026-11-16T10:00:00Z'))
+        self.assertFalse(changed)
+        self.assertEqual(result,h)
+    def test_future_change_appends_after_backfilled_history(self):
+        h=[{'status':'会说话的西兰花','food':'西兰花','emoji':'🥦',
+            'start':'2026-07-15T16:00:00+00:00','end':None,
+            'source':'user_reported','start_precision':'approximate_day'}]
+        now=instant('2026-11-20T10:00:00Z')
+        result,changed=fold_history(h,self.status('草莓',':strawberry:'),now)
+        self.assertTrue(changed)
+        self.assertEqual(len(result),2)
+        self.assertEqual(result[0]['start'],h[0]['start'])
+        self.assertEqual(result[0]['source'],'user_reported')
+        self.assertEqual(instant(result[0]['end']),now)
+        self.assertEqual(instant(result[1]['start']),now)
 
 if __name__=='__main__': unittest.main()
