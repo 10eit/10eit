@@ -21,3 +21,11 @@ I worked as a Quant Researcher Intern building cross-section prediction models e
 
 * derivative pricing, and the model related to human decision.
 * market microstructure and its modeling.
+
+<!-- talking-food-status:start -->
+## Talking food, over time
+
+My GitHub status, one talking food at a time. Automatically recorded since November 16, 2026.
+
+[![Talking-food status timeline and semantic trajectory](assets/status_trajectory.png)](assets/status_trajectory.svg)
+<!-- talking-food-status:end -->

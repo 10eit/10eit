@@ -1,0 +1,95 @@
+name: Update Talking-Food Status
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-status.yml'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'requirements*.txt'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: talking-food-status
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Shanghai
+      MPLCONFIGDIR: /tmp/matplotlib
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check history transitions
+        run: python -m unittest discover -s tests -v
+      - name: Fetch public status
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS_PAT: ${{ secrets.STATUS_PAT }}
+        run: python scripts/fetch_status.py --out data/current_status.json
+      - name: Decide whether to render
+        id: plan
+        env:
+          FORCE_RENDER: ${{ github.event_name != 'schedule' }}
+        run: |
+          args=()
+          if [ "$FORCE_RENDER" = 'true' ]; then args+=(--force); fi
+          python scripts/update_history.py --current-file data/current_status.json --check-only "${args[@]}"
+      - name: Install rendering dependencies
+        if: steps.plan.outputs.should_commit == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          pip install -r requirements.txt
+      - name: Check for new food embeddings
+        id: embedding
+        if: steps.plan.outputs.should_commit == '1'
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, 'scripts')
+          from update_history import parse_food
+          current = json.load(open('data/current_status.json'))
+          food = parse_food((current.get('status') or {}).get('message'))
+          cache = json.load(open('data/food_embeddings.json'))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'needed={int(bool(food and food not in cache))}\n')
+          PY
+      - name: Cache embedding model
+        if: steps.embedding.outputs.needed == '1'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: talking-food-minilm-l12-v2
+      - name: Install embedding dependencies for new foods
+        if: steps.embedding.outputs.needed == '1'
+        run: pip install -r requirements-embeddings.txt
+      - name: Record and render
+        if: steps.plan.outputs.should_commit == '1'
+        run: python scripts/update_history.py --current-file data/current_status.json --force
+      - name: Commit the updated diary
+        if: steps.plan.outputs.should_commit == '1'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/status_history.json data/render_state.json data/food_embeddings.json assets/status_trajectory.svg assets/status_trajectory.png
+          if [ -f data/emoji_assets.json ]; then git add data/emoji_assets.json; fi
+          if [ -d assets/emoji ]; then git add assets/emoji; fi
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore(status): update talking-food diary'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

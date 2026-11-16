@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+data/current_status.json
+data/*.pending.json
+.mplconfig/
