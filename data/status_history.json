@@ -55,7 +55,16 @@
     "emoji": "🥥",
     "emoji_shortcode": ":coconut:",
     "start": "2026-11-16T19:36:05.392171+00:00",
-    "end": null,
+    "end": "2026-12-01T11:48:09.395870+00:00",
     "github_updated_at": "2026-11-16T09:47:58Z"
+  },
+  {
+    "status": "会说话的菠萝",
+    "food": "菠萝",
+    "emoji": "🍍",
+    "emoji_shortcode": ":pineapple:",
+    "start": "2026-12-01T11:48:09.395870+00:00",
+    "end": null,
+    "github_updated_at": "2026-12-01T02:52:44Z"
   }
 ]
