@@ -1,6 +1,6 @@
 ## About ME
 
-I enjoy following topics:
+I am currently an industry research focusing on Brain Computer Interfaces. I enjoy following topics:
 
 #### Cognitive Science 🧠. 
 I worked as a Research Assistant in Computational Cognitive Neuroscience for almost three years (2023-2025), my interests focus on: 
@@ -8,6 +8,7 @@ I worked as a Research Assistant in Computational Cognitive Neuroscience for alm
 1. human decision making in different situation (semantic ambigurity😕, moral dilemma😣) and their computational modeling (drift diffusion and its variation).
 2. mechanism of human working memory, and how complexity of information influence memory encoding.
 3. language comprehension and language production.
+4. (NEW) Mechanistic interpretability of LLMs.
 
 I wrote a lot popular science articles on [Zhihu](https://www.zhihu.com/question/1892139561095761928/answer/1982198718460617809) about how human brain works in different kind of cognitive processes. Although I am no longer doing researches on Computational Cognitive Neuroscience, it's still exciting to share some of my knowledge.
 
